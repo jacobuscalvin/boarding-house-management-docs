@@ -25,6 +25,42 @@ Both READMEs in the code repositories link to `../docs/...`, so the sibling layo
 - **Current behavior** is defined by the code plus [floor-plan-feature.md](floor-plan-feature.md). Where the target design and the implementation differ, the implementation and that feature record describe what exists today; the target design describes where the system is going.
 - Scope limits are explicit — see [floor-plan-feature.md §9](floor-plan-feature.md#9-remaining-work-and-known-limitations) and the READMEs.
 
+## New machine setup
+
+Prerequisites: Go 1.26+, PostgreSQL 16+ (tested 18), Node.js 20+ (tested 24) + npm, optional GNU Make. Chrome or Edge is only needed for the optional UI smoke test.
+
+1. **Clone the three repositories side by side** (from the folder that will contain `bhm-be-go/`, `bhm-fe-react/`, and `docs/`):
+
+   ```powershell
+   git clone https://github.com/jacobuscalvin/boarding-house-management-be.git bhm-be-go
+   git clone https://github.com/jacobuscalvin/boarding-house-management-fe.git bhm-fe-react
+   git clone https://github.com/jacobuscalvin/boarding-house-management-docs.git docs
+   ```
+
+2. **Backend** (`bhm-be-go`):
+
+   ```powershell
+   cd bhm-be-go
+   Copy-Item .env.example .env     # then set ADMIN_EMAIL and ADMIN_PASSWORD (>= 12 chars)
+   # create the bhm_feature and bhm_feature_test databases once (see README "Run locally")
+   go run ./cmd/seed               # idempotent demo data
+   go run ./cmd/api                # or: make run
+   ```
+
+3. **Frontend** (`bhm-fe-react`):
+
+   ```powershell
+   cd ../bhm-fe-react
+   npm install
+   npm run dev
+   ```
+
+   Open <http://127.0.0.1:5173/floor-plans>; the API runs on `127.0.0.1:8080` (the Vite proxy forwards `/api`).
+
+4. **AI agents / contributors:** open the workspace folder that contains all three repositories. Each code repo has an `AGENTS.md` at its root that is picked up automatically and points here; start reading with [floor-plan-feature.md](floor-plan-feature.md).
+
+Not committed by design: `.env`, PostgreSQL data, `node_modules/`, `dist/`, and `test-results/` — they are recreated by the steps above. Verification: `make check` in the backend (uses the dedicated `TEST_DATABASE_URL`) and `npm test`, `npm run typecheck`, `npm run build` in the frontend.
+
 ## Contributing / keeping docs in sync
 
 - Update the relevant document in the same change as the code it describes.
